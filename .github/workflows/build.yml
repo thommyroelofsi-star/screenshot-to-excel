@@ -1,33 +1,34 @@
-name: Build Portable Windows EXE
+name: Build Windows EXE
+
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install Tesseract OCR
-        run: choco install tesseract -y
-      - name: Install Python dependencies
-        run: pip install --upgrade pip openpyxl pillow pytesseract pyinstaller
-      - name: Build EXE
-        run: pyinstaller --onefile --noconsole screenshot_to_excel.py
-      - name: Bundle PortableApp
-        shell: pwsh
+
+      - name: Install dependencies
         run: |
-          New-Item -ItemType Directory -Force -Path "PortableApp" | Out-Null
-          Copy-Item "dist\screenshot_to_excel.exe" -Destination "PortableApp\"
-          Copy-Item "C:\Program Files\Tesseract-OCR" -Destination "PortableApp\Tesseract-OCR" -Recurse
-      - name: Upload PortableApp artifact
+          python -m pip install --upgrade pip
+          pip install pyinstaller easyocr opencv-python numpy openpyxl pillow
+
+      - name: Build EXE
+        run: |
+          pyinstaller --onefile --noconsole --collect-all easyocr screenshot_to_excel.py
+
+      - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ScreenshotToExcel_Portable
-          path: PortableApp/
-          
+          name: screenshot_to_excel-exe
+          path: dist/screenshot_to_exce
+          l.exe
